@@ -3,6 +3,47 @@
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "tab_primary",
+      "value": "#FF222222"
+    },
+    {
+      "name": "tab_select_primary",
+      "value": "#AB3BC617"
+    },
+    {
+      "name": "bg",
+      "value": "#CCC"
+    },
+    {
+      "name": "dan_gray",
+      "value": "#FFA4A4A4"
+    },
+    {
+      "name": "popup_bg",
+      "value": "#FF3B3939"
+    }, {
+      "name": "ba_danger",
+      "value": "#FFFF425E"
+    }, {
+      "name": "message_bg",
+      "value": "#FF33FF2B"
+    },{
+      "name": "bg2",
+      "value": "#c6e5e5e5"
+    },{
+      "name": "bottom_gb",
+      "value": "#f6f6f6"
+    },{
+      "name": "pay_gb",
+      "value": "#FF02AB18"
+    },{
+      "name": "pay_zi",
+      "value": "#FFFFFFFF"
+    },{
+      "name": "border",
+      "value": "#5EE0DEDE"
     }
   ]
 }

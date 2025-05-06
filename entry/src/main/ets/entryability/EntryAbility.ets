@@ -1,6 +1,7 @@
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { window } from '@kit.ArkUI';
+import { window ,KeyboardAvoidMode} from '@kit.ArkUI';
+import { StoreClass } from '../pages/utils/StoreClass';
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
@@ -21,9 +22,19 @@ export default class EntryAbility extends UIAbility {
         hilog.error(0x0000, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err) ?? '');
         return;
       }
+
+
+      //调用StoreClass中的init方法，把getContext
+      StoreClass.init(this.context)
+
+      //键盘避让
+      windowStage.getMainWindowSync().getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE)
+
+
       hilog.info(0x0000, 'testTag', 'Succeeded in loading the content.');
     });
   }
+
 
   onWindowStageDestroy(): void {
     // Main window is destroyed, release UI related resources
