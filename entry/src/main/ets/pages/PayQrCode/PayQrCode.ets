@@ -9,16 +9,31 @@ export struct PayQrCode {
   //声明一个变量，保存条形码
   barCodeImage:PixelMap|null=null
 
-  aboutToAppear(): void {
-    this.refreshQrCode()
+  private refreshTimer:number=-1
+
+  onPageShow(): void {
+    if(this.refreshTimer!==-1){
+      return
+    }
+    this.payParams=Math.random().toString()
+    this.refreshTimer=setInterval(()=>{
+      this.payParams=Math.random().toString()
+    },3000)
   }
 
-  //刷新二维码
-  refreshQrCode(){
-   setInterval(()=>{
-     //三秒随机刷新
-     this.payParams=Math.random().toString()
-   },3000)
+  onPageHide(): void {
+    this.stopRefresh()
+  }
+
+  aboutToDisappear(): void {
+    this.stopRefresh()
+  }
+
+  private stopRefresh(): void {
+    if(this.refreshTimer!==-1){
+      clearInterval(this.refreshTimer)
+      this.refreshTimer=-1
+    }
   }
 
   //生成条形码

@@ -5,7 +5,7 @@ import { VoiceInput } from "./VoiceInput"
 import { photoAccessHelper } from "@kit.MediaLibraryKit"
 import { fileIo } from "@kit.CoreFileKit"
 import { camera, cameraPicker as picker } from '@kit.CameraKit'
-import { fileUri } from '@kit.CoreFileKit'
+import { util } from "@kit.ArkTS"
 import { BusinessError } from "@kit.BasicServicesKit"
 
 
@@ -122,36 +122,28 @@ export struct BottomInput{
   showBottomCard:boolean=false
 
   //发送照片的方法
- async  sendPhoto(){
-    //1.打开系统相册
-    const photoViewPicker=new photoAccessHelper.PhotoViewPicker()
-    const result =await photoViewPicker.select({
-      //选择类型
-      MIMEType:photoAccessHelper.PhotoViewMIMETypes.IMAGE_VIDEO_TYPE,
-      //选择可选择最大数量
-      maxSelectNumber:9
-    })
-    //2.选择相册
-    //3.选择相片数量
-    //4.获取选择图片
-    //5.将图片保存沙箱
-
-   if(result.photoUris.length){
-     result.photoUris.forEach((item)=>{
-       //调用打开文件的方法，在方法内传入打开文件路径，如果没有当前要打开的文件，这个打开方法会自动创建对应的文件
-       const file= fileIo.openSync(item,fileIo.OpenMode.READ_ONLY)
-       //获取本地沙箱的filed的这个文件夹的对应的图片
-       const newFileName=getContext().filesDir+"/"+Date.now()+".jpg"
-       //拷贝一下打开文件方法，将存入到沙箱的数据存入到newfilename中
-       fileIo.copyFileSync(file.fd,newFileName)
-       //关闭打开文件方法
-       fileIo.close(file.fd)
-       this.sendImageMessage(newFileName)
-
-     })
-   }
-
-    //6.渲染发送照片
+  async sendPhoto():Promise<void>{
+    try {
+      const photoViewPicker=new photoAccessHelper.PhotoViewPicker()
+      const result:photoAccessHelper.PhotoSelectResult=await photoViewPicker.select({
+        MIMEType:photoAccessHelper.PhotoViewMIMETypes.IMAGE_VIDEO_TYPE,
+        maxSelectNumber:9
+      })
+      const filesDir:string=getContext(this).filesDir
+      for(const uri of result.photoUris){
+        const newFileName:string=filesDir+"/"+util.generateRandomUUID()+".jpg"
+        const file:fileIo.File=await fileIo.open(uri,fileIo.OpenMode.READ_ONLY)
+        try {
+          await fileIo.copyFile(file.fd,newFileName)
+        } finally {
+          await fileIo.close(file)
+        }
+        this.sendImageMessage(newFileName)
+      }
+    } catch (error) {
+      const err:BusinessError=error as BusinessError
+      console.error(`sendPhoto failed, code: ${err.code}`)
+    }
   }
   sendImageMessage:(filePath:string)=>void=()=>{
   }
